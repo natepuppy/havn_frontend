@@ -3,7 +3,7 @@ import { agreementColor, agreementLabel, repStatusLabel } from "@/lib/agreement"
 import { can } from "@/lib/permissions";
 import { useGlobalStore } from "@/stores";
 import type { Rep } from "@/typings";
-import { Button, Input, Select, Table, Tag } from "antd";
+import { Button, Card, Input, Select, Statistic, Table, Tag } from "antd";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
@@ -40,6 +40,7 @@ export function RepsPage() {
     role,
   });
   const reps = data?.data ?? [];
+  const signedCount = reps.filter((rep) => rep.agreement_status === "completed").length;
   const filtersActive = Boolean(
     debouncedName || recruitedByIds.length || selectedMarkets.length || paperwork || role || active !== "true",
   );
@@ -130,6 +131,13 @@ export function RepsPage() {
           ]}
         />
       </div>
+      <Card size="small" style={{ alignSelf: "flex-start" }}>
+        <Statistic
+          title="Total reps signed"
+          value={isLoading ? "—" : signedCount}
+          suffix={isLoading ? undefined : `of ${reps.length}`}
+        />
+      </Card>
       <Table<Rep>
         rowKey="id"
         loading={isLoading}

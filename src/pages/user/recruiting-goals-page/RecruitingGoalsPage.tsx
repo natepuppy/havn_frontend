@@ -51,12 +51,11 @@ function overlaps(row: Draft, windowStart: dayjs.Dayjs, today: dayjs.Dayjs) {
 function periodTotal(rows: Draft[], goal: number | null, windowStart: dayjs.Dayjs, today: dayjs.Dayjs) {
   const selected = rows.filter((row) => overlaps(row, windowStart, today));
   const latest = [...selected].reverse().find((row) => row.projected != null);
-  const expenses = selected.reduce((sum, row) => sum + (row.expenses ?? 0), 0);
   const projected = latest?.projected ?? null;
   const percent = latest
     ? (latest.percentToGoalOverride ?? calculatedPercentToGoal(latest.projected, goal))
     : null;
-  return { expenses, projected, percent };
+  return { projected, percent };
 }
 
 export function RecruitingGoalsPage() {
@@ -111,7 +110,7 @@ export function RecruitingGoalsPage() {
     const rows = [
       ["Revenue Goal", goal ?? ""],
       [],
-      ["Week", "Starts", "Ends", "Projected Revenue", "Percent to Goal", "Percent into Season", "Expenses"],
+      ["Week", "Starts", "Ends", "Projected Revenue", "Percent to Goal", "Percent into Season"],
       ...drafts.map((row) => [
         row.weekNumber,
         row.startsOn,
@@ -119,13 +118,10 @@ export function RecruitingGoalsPage() {
         row.projected ?? "",
         formatPercent(percentToGoal(row)),
         formatPercent(percentIntoSeason(row)),
-        row.expenses ?? "",
       ]),
       [],
-      ["Previous 30 days expenses", totals.previous30.expenses],
       ["Previous 30 days projected revenue", totals.previous30.projected ?? ""],
       ["Previous 30 days percent to goal", formatPercent(totals.previous30.percent)],
-      ["Previous 12 months expenses", totals.previous12.expenses],
       ["Previous 12 months projected revenue", totals.previous12.projected ?? ""],
       ["Previous 12 months percent to goal", formatPercent(totals.previous12.percent)],
     ];
@@ -213,12 +209,10 @@ export function RecruitingGoalsPage() {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
         <Card title="Previous 30 days">
-          <Statistic title="Expenses" value={totals.previous30.expenses} prefix="$" precision={0} />
           <Statistic title="Projected revenue" value={totals.previous30.projected ?? "—"} prefix={totals.previous30.projected == null ? undefined : "$"} precision={totals.previous30.projected == null ? undefined : 0} />
           <Statistic title="Percent to goal" value={totals.previous30.percent ?? "—"} suffix={totals.previous30.percent == null ? undefined : "%"} precision={totals.previous30.percent == null ? undefined : 1} />
         </Card>
         <Card title="Previous 12 months">
-          <Statistic title="Expenses" value={totals.previous12.expenses} prefix="$" precision={0} />
           <Statistic title="Projected revenue" value={totals.previous12.projected ?? "—"} prefix={totals.previous12.projected == null ? undefined : "$"} precision={totals.previous12.projected == null ? undefined : 0} />
           <Statistic title="Percent to goal" value={totals.previous12.percent ?? "—"} suffix={totals.previous12.percent == null ? undefined : "%"} precision={totals.previous12.percent == null ? undefined : 1} />
         </Card>
@@ -229,7 +223,7 @@ export function RecruitingGoalsPage() {
         loading={goals.isLoading}
         pagination={false}
         dataSource={drafts}
-        scroll={{ x: 1100 }}
+        scroll={{ x: 900 }}
         columns={[
           { title: "Week", dataIndex: "weekNumber", width: 80 },
           {
@@ -291,20 +285,6 @@ export function RecruitingGoalsPage() {
                   </Button>
                 ) : null}
               </div>
-            ),
-          },
-          {
-            title: "Expenses",
-            width: 160,
-            render: (_value: unknown, row) => (
-              <InputNumber
-                min={0}
-                step={100}
-                prefix="$"
-                value={row.expenses}
-                style={{ width: "100%" }}
-                onChange={(value) => updateDraft(row.id, { expenses: value })}
-              />
             ),
           },
         ]}
